@@ -28,7 +28,7 @@ export function BookingCalendar() {
   const [bookingToDelete, setBookingToDelete] = useState<Booking | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  const { bookings, loading, isDateBooked, getBookingForDate, createBooking, deleteBooking } = useBookings();
+  const { bookings, loading, isDateBooked, getBookingForDate, createBooking, deleteBooking, updateBooking } = useBookings();
   const { user, isWhitelisted } = useAuth();
   const { toast } = useToast();
 
@@ -287,6 +287,7 @@ export function BookingCalendar() {
         onOpenChange={setShowDetailsDialog}
         booking={selectedBooking}
         onDelete={deleteBooking}
+        onEdit={updateBooking}
       />
 
       {/* Delete Confirmation Dialog */}

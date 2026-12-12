@@ -125,11 +125,35 @@ export function useBookings() {
     return { success: true };
   };
 
+  const updateBooking = async (
+    bookingId: string,
+    data: Partial<BookingFormData>
+  ): Promise<{ success: boolean; error?: string }> => {
+    const { error } = await supabase
+      .from('bookings')
+      .update({
+        booked_by: data.booked_by,
+        kirtan_name: data.kirtan_name,
+        kirtan_place: data.kirtan_place,
+        booking_time: data.booking_time,
+        ...(data.photo_url !== undefined ? { photo_url: data.photo_url } : {}),
+      })
+      .eq('id', bookingId);
+
+    if (error) {
+      console.error('Error updating booking:', error);
+      return { success: false, error: error.message };
+    }
+
+    return { success: true };
+  };
+
   return {
     bookings,
     loading,
     createBooking,
     deleteBooking,
+    updateBooking,
     isDateBooked,
     getBookingForDate,
     refetch: fetchBookings,
