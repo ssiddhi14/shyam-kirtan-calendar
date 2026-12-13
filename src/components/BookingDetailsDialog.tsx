@@ -19,12 +19,13 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Booking, BookingFormData } from '@/hooks/useBookings';
 import { useAuth } from '@/hooks/useAuth';
-import { Calendar, Clock, MapPin, User, Music, Trash2, Pencil, ImagePlus } from 'lucide-react';
+import { Calendar, Clock, MapPin, User, Music, Trash2, Pencil, ImagePlus, Image } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -122,9 +123,16 @@ export function BookingDetailsDialog({ open, onOpenChange, booking, onDelete, on
   const uploadPhoto = async (file: File): Promise<string | null> => {
     const ext = file.name.split('.').pop();
     const filePath = `${booking.booking_date}-${Date.now()}.${ext}`;
-    const { error } = await supabase.storage.from('booking-photos').upload(filePath, file);
+    const { error } = await supabase.storage
+      .from('booking-photos')
+      .upload(filePath, file, { upsert: true });
     if (error) {
       console.error('Upload error:', error);
+      toast({
+        title: 'Photo Upload Failed',
+        description: error.message || 'Could not upload the photo. Please try again.',
+        variant: 'destructive',
+      });
       return null;
     }
     const { data: urlData } = supabase.storage.from('booking-photos').getPublicUrl(filePath);
@@ -138,7 +146,12 @@ export function BookingDetailsDialog({ open, onOpenChange, booking, onDelete, on
     let photoUrl: string | undefined;
     if (photoFile) {
       const url = await uploadPhoto(photoFile);
-      if (url) photoUrl = url;
+      if (!url) {
+        // Upload failed — toast already shown inside uploadPhoto
+        setIsSaving(false);
+        return;
+      }
+      photoUrl = url;
     }
 
     const result = await onEdit(booking.id, {
@@ -265,92 +278,120 @@ export function BookingDetailsDialog({ open, onOpenChange, booking, onDelete, on
             </form>
           ) : (
             /* ── Details View ── */
-            <div className="space-y-4 mt-4">
-              {booking.photo_url && (
-                <div className="w-full rounded-xl overflow-hidden border border-border">
-                  <img src={booking.photo_url} alt={booking.kirtan_name} className="w-full h-48 object-cover" />
-                </div>
-              )}
+            <Tabs defaultValue={booking.photo_url ? 'photo' : 'details'} className="mt-4">
+              <TabsList className="w-full">
+                <TabsTrigger value="photo" className="flex-1 flex items-center gap-2">
+                  <Image className="h-4 w-4" />
+                  Photo
+                </TabsTrigger>
+                <TabsTrigger value="details" className="flex-1 flex items-center gap-2">
+                  <Music className="h-4 w-4" />
+                  Details
+                </TabsTrigger>
+              </TabsList>
 
-              <div className="p-4 rounded-xl bg-primary/5 border border-primary/20">
-                <h3 className="font-serif font-bold text-lg text-foreground">{booking.kirtan_name}</h3>
-              </div>
-
-              <div className="grid gap-4">
-                <div className="flex items-start gap-3">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-muted">
-                    <Calendar className="h-4 w-4 text-primary" />
+              {/* ── Photo Tab ── */}
+              <TabsContent value="photo" className="mt-4">
+                {booking.photo_url ? (
+                  <div className="w-full rounded-xl overflow-hidden border border-border">
+                    <img
+                      src={booking.photo_url}
+                      alt={booking.kirtan_name}
+                      className="w-full object-contain max-h-[70vh]"
+                    />
                   </div>
-                  <div>
-                    <p className="text-xs text-muted-foreground">Date</p>
-                    <p className="font-medium text-foreground">
-                      {format(new Date(booking.booking_date), 'EEEE, dd MMMM yyyy')}
+                ) : (
+                  <div className="flex flex-col items-center justify-center py-16 text-muted-foreground gap-3">
+                    <Image className="h-12 w-12 opacity-30" />
+                    <p className="text-sm">No photo uploaded yet</p>
+                  </div>
+                )}
+              </TabsContent>
+
+              {/* ── Details Tab ── */}
+              <TabsContent value="details" className="mt-4">
+                <div className="space-y-4">
+                  <div className="p-4 rounded-xl bg-primary/5 border border-primary/20">
+                    <h3 className="font-serif font-bold text-lg text-foreground">{booking.kirtan_name}</h3>
+                  </div>
+
+                  <div className="grid gap-4">
+                    <div className="flex items-start gap-3">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-muted">
+                        <Calendar className="h-4 w-4 text-primary" />
+                      </div>
+                      <div>
+                        <p className="text-xs text-muted-foreground">Date</p>
+                        <p className="font-medium text-foreground">
+                          {format(new Date(booking.booking_date), 'EEEE, dd MMMM yyyy')}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-start gap-3">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-muted">
+                        <Clock className="h-4 w-4 text-primary" />
+                      </div>
+                      <div>
+                        <p className="text-xs text-muted-foreground">Time</p>
+                        <p className="font-medium text-foreground">{booking.booking_time}</p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-start gap-3">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-muted">
+                        <MapPin className="h-4 w-4 text-primary" />
+                      </div>
+                      <div>
+                        <p className="text-xs text-muted-foreground">Location</p>
+                        <a
+                          href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(booking.kirtan_place)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-medium text-primary underline underline-offset-2 hover:text-primary/80 cursor-pointer transition-colors"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          {booking.kirtan_place}
+                        </a>
+                      </div>
+                    </div>
+
+                    <div className="flex items-start gap-3">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-muted">
+                        <User className="h-4 w-4 text-primary" />
+                      </div>
+                      <div>
+                        <p className="text-xs text-muted-foreground">Booked By</p>
+                        <p className="font-medium text-foreground">{booking.booked_by}</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="pt-4 border-t border-border">
+                    <p className="text-xs text-muted-foreground text-center">
+                      Booked on {format(new Date(booking.created_at), 'dd MMM yyyy, hh:mm a')}
                     </p>
                   </div>
-                </div>
 
-                <div className="flex items-start gap-3">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-muted">
-                    <Clock className="h-4 w-4 text-primary" />
-                  </div>
-                  <div>
-                    <p className="text-xs text-muted-foreground">Time</p>
-                    <p className="font-medium text-foreground">{booking.booking_time}</p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-muted">
-                    <MapPin className="h-4 w-4 text-primary" />
-                  </div>
-                  <div>
-                    <p className="text-xs text-muted-foreground">Location</p>
-                    <a
-                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(booking.kirtan_place)}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-medium text-primary underline underline-offset-2 hover:text-primary/80 cursor-pointer transition-colors"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      {booking.kirtan_place}
-                    </a>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-muted">
-                    <User className="h-4 w-4 text-primary" />
-                  </div>
-                  <div>
-                    <p className="text-xs text-muted-foreground">Booked By</p>
-                    <p className="font-medium text-foreground">{booking.booked_by}</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="pt-4 border-t border-border">
-                <p className="text-xs text-muted-foreground text-center">
-                  Booked on {format(new Date(booking.created_at), 'dd MMM yyyy, hh:mm a')}
-                </p>
-              </div>
-
-              {(canEdit || canDelete) && (
-                <div className="pt-2 flex gap-3">
-                  {canEdit && (
-                    <Button variant="outline" className="flex-1" onClick={handleEditOpen}>
-                      <Pencil className="h-4 w-4 mr-2" />
-                      Edit
-                    </Button>
-                  )}
-                  {canDelete && (
-                    <Button variant="destructive" className="flex-1" onClick={() => setShowDeleteConfirm(true)}>
-                      <Trash2 className="h-4 w-4 mr-2" />
-                      Delete
-                    </Button>
+                  {(canEdit || canDelete) && (
+                    <div className="pt-2 flex gap-3">
+                      {canEdit && (
+                        <Button variant="outline" className="flex-1" onClick={handleEditOpen}>
+                          <Pencil className="h-4 w-4 mr-2" />
+                          Edit
+                        </Button>
+                      )}
+                      {canDelete && (
+                        <Button variant="destructive" className="flex-1" onClick={() => setShowDeleteConfirm(true)}>
+                          <Trash2 className="h-4 w-4 mr-2" />
+                          Delete
+                        </Button>
+                      )}
+                    </div>
                   )}
                 </div>
-              )}
-            </div>
+              </TabsContent>
+            </Tabs>
           )}
         </DialogContent>
       </Dialog>

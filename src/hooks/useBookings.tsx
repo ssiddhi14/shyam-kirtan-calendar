@@ -145,6 +145,7 @@ export function useBookings() {
       return { success: false, error: error.message };
     }
 
+    await fetchBookings();
     return { success: true };
   };
 

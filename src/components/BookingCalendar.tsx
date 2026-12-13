@@ -29,6 +29,11 @@ export function BookingCalendar() {
   const [isDeleting, setIsDeleting] = useState(false);
 
   const { bookings, loading, isDateBooked, getBookingForDate, createBooking, deleteBooking, updateBooking } = useBookings();
+
+  // Keep selectedBooking in sync with the latest bookings data (e.g. after a photo upload)
+  const syncedSelectedBooking = selectedBooking
+    ? (bookings.find(b => b.id === selectedBooking.id) ?? selectedBooking)
+    : null;
   const { user, isWhitelisted } = useAuth();
   const { toast } = useToast();
 
@@ -285,7 +290,7 @@ export function BookingCalendar() {
       <BookingDetailsDialog
         open={showDetailsDialog}
         onOpenChange={setShowDetailsDialog}
-        booking={selectedBooking}
+        booking={syncedSelectedBooking}
         onDelete={deleteBooking}
         onEdit={updateBooking}
       />
