@@ -2,12 +2,9 @@ import { Header } from '@/components/Header';
 import { BookingCalendar } from '@/components/BookingCalendar';
 import { useAuth } from '@/hooks/useAuth';
 import { Helmet } from 'react-helmet-async';
-import { LogIn } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
 
 const Index = () => {
   const { user, isWhitelisted } = useAuth();
-  const navigate = useNavigate();
 
   return (
     <>
@@ -49,32 +46,6 @@ const Index = () => {
               <div className="h-px flex-1 bg-gradient-to-l from-transparent to-primary/40" />
             </div>
           </section>
-
-          {/* Status banners */}
-          {user && isWhitelisted && (
-            <div className="mb-5 flex items-center gap-3 p-3 rounded-xl bg-primary/8 border border-primary/20 animate-fade-in">
-              <div className="flex h-7 w-7 items-center justify-center rounded-full bg-primary/15 flex-shrink-0">
-                <span className="text-sm">✨</span>
-              </div>
-              <p className="text-sm text-primary font-medium">
-                Logged in as Admin. Tap any available date to add a booking.
-              </p>
-            </div>
-          )}
-
-          {!user && (
-            <div className="mb-5 flex items-center justify-between gap-3 p-3 rounded-xl bg-muted/60 border border-border animate-fade-in">
-              <p className="text-sm text-muted-foreground">
-                📅 Read-only mode — admin login required to book.
-              </p>
-              <button
-                onClick={() => navigate('/auth')}
-                className="flex-shrink-0 text-xs font-semibold text-primary flex items-center gap-1 hover:underline"
-              >
-                <LogIn className="h-3 w-3" /> Login
-              </button>
-            </div>
-          )}
 
           {/* Calendar */}
           <section className="bg-card rounded-2xl shadow-soft border border-border/50 p-4 md:p-6 animate-fade-in decorative-border">
