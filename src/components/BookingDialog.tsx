@@ -15,7 +15,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { BookingFormData } from '@/hooks/useBookings';
-import { Calendar, Clock, MapPin, User, Music, ImagePlus, Phone, MessageSquare } from 'lucide-react';
+import { Calendar, Clock, MapPin, User, Music, Phone, MessageSquare, Upload, X } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 
 const bookingSchema = z.object({
@@ -76,6 +76,12 @@ export function BookingDialog({ open, onOpenChange, selectedDate, onSubmit }: Bo
     }
   };
 
+  const removePhoto = () => {
+    setPhotoFile(null);
+    setPhotoPreview(null);
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  };
+
   const uploadPhoto = async (file: File, bookingDate: string): Promise<string | null> => {
     const ext = file.name.split('.').pop();
     const filePath = `${bookingDate}-${Date.now()}.${ext}`;
@@ -90,15 +96,12 @@ export function BookingDialog({ open, onOpenChange, selectedDate, onSubmit }: Bo
 
   const handleFormSubmit = async (data: FormData) => {
     if (!selectedDate) return;
-
     setIsSubmitting(true);
-
     let photoUrl: string | undefined;
     if (photoFile) {
       const url = await uploadPhoto(photoFile, format(selectedDate, 'yyyy-MM-dd'));
       if (url) photoUrl = url;
     }
-
     const result = await onSubmit({
       booked_by: data.booked_by,
       kirtan_name: data.kirtan_name,
@@ -109,22 +112,15 @@ export function BookingDialog({ open, onOpenChange, selectedDate, onSubmit }: Bo
       phone_number: data.phone_number,
       special_request: data.special_request,
     });
-
     setIsSubmitting(false);
-
     if (result.success) {
-      toast({
-        title: '🎉 Booking Confirmed!',
-        description: `Kirtan booked for ${format(selectedDate, 'dd MMMM yyyy')}`,
-      });
+      toast({ title: '🎉 Booking Confirmed!', description: `Kirtan booked for ${format(selectedDate, 'dd MMMM yyyy')}` });
       reset();
+      setPhotoFile(null);
+      setPhotoPreview(null);
       onOpenChange(false);
     } else {
-      toast({
-        title: 'Booking Failed',
-        description: result.error || 'Something went wrong',
-        variant: 'destructive',
-      });
+      toast({ title: 'Booking Failed', description: result.error || 'Something went wrong', variant: 'destructive' });
     }
   };
 
@@ -139,154 +135,157 @@ export function BookingDialog({ open, onOpenChange, selectedDate, onSubmit }: Bo
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-md flex flex-col max-h-[90vh]">
-        <DialogHeader className="flex-shrink-0">
-          <DialogTitle className="text-xl font-serif flex items-center gap-2">
-            <Calendar className="h-5 w-5 text-primary" />
-            Book Kirtan
-          </DialogTitle>
-          <DialogDescription>
-            Fill in the details to book for{' '}
-            <span className="font-semibold text-primary">
-              {format(selectedDate, 'dd MMMM yyyy')}
-            </span>
-          </DialogDescription>
-        </DialogHeader>
-
-        <form onSubmit={handleSubmit(handleFormSubmit)} className="flex flex-col flex-1 min-h-0 mt-4">
-          <div className="overflow-y-auto flex-1 space-y-4 pr-1">
-          <div className="space-y-2">
-            <Label htmlFor="booked_by" className="flex items-center gap-2 text-sm font-medium">
-              <User className="h-4 w-4 text-muted-foreground" />
-              Name (Booked By)
-            </Label>
-            <Input
-              id="booked_by"
-              placeholder="Enter your name"
-              {...register('booked_by')}
-              className="transition-all focus:ring-2 focus:ring-primary/20"
-            />
-            {errors.booked_by && (
-              <p className="text-xs text-destructive">{errors.booked_by.message}</p>
-            )}
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="kirtan_name" className="flex items-center gap-2 text-sm font-medium">              <Music className="h-4 w-4 text-muted-foreground" />
-              Name of Kirtan
-            </Label>
-            <Input
-              id="kirtan_name"
-              placeholder="Enter kirtan name"
-              {...register('kirtan_name')}
-              className="transition-all focus:ring-2 focus:ring-primary/20"
-            />
-            {errors.kirtan_name && (
-              <p className="text-xs text-destructive">{errors.kirtan_name.message}</p>
-            )}
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="kirtan_place" className="flex items-center gap-2 text-sm font-medium">
-              <MapPin className="h-4 w-4 text-muted-foreground" />
-              Place of Kirtan
-            </Label>
-            <Input
-              id="kirtan_place"
-              placeholder="Enter location"
-              {...register('kirtan_place')}
-              className="transition-all focus:ring-2 focus:ring-primary/20"
-            />
-            {errors.kirtan_place && (
-              <p className="text-xs text-destructive">{errors.kirtan_place.message}</p>
-            )}
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="booking_time" className="flex items-center gap-2 text-sm font-medium">
-              <Clock className="h-4 w-4 text-muted-foreground" />
-              From (Time)
-            </Label>
-            <Input
-              id="booking_time"
-              type="time"
-              {...register('booking_time')}
-              className="transition-all focus:ring-2 focus:ring-primary/20"
-            />
-            {errors.booking_time && (
-              <p className="text-xs text-destructive">{errors.booking_time.message}</p>
-            )}
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="phone_number" className="flex items-center gap-2 text-sm font-medium">
-              <Phone className="h-4 w-4 text-muted-foreground" />
-              Phone Number
-            </Label>
-            <Input
-              id="phone_number"
-              placeholder="Enter phone number"
-              type="tel"
-              {...register('phone_number')}
-              className="transition-all focus:ring-2 focus:ring-primary/20"
-            />
-            {errors.phone_number && (
-              <p className="text-xs text-destructive">{errors.phone_number.message}</p>
-            )}
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="special_request" className="flex items-center gap-2 text-sm font-medium">
-              <MessageSquare className="h-4 w-4 text-muted-foreground" />
-              Special Request
-            </Label>
-            <Input
-              id="special_request"
-              placeholder="Any special request (optional)"
-              {...register('special_request')}
-              className="transition-all focus:ring-2 focus:ring-primary/20"
-            />
-            {errors.special_request && (
-              <p className="text-xs text-destructive">{errors.special_request.message}</p>
-            )}
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="photo" className="flex items-center gap-2 text-sm font-medium">
-              <ImagePlus className="h-4 w-4 text-muted-foreground" />
-              Upload Photo
-            </Label>
-            <Input
-              id="photo"
-              type="file"
-              accept="image/jpeg,image/jpg,image/png"
-              ref={fileInputRef}
-              onChange={handlePhotoChange}
-              className="transition-all focus:ring-2 focus:ring-primary/20 cursor-pointer"
-            />
-            {photoPreview && (
-              <div className="relative w-20 h-20 rounded-lg overflow-hidden border border-border">
-                <img src={photoPreview} alt="Preview" className="w-full h-full object-cover" />
+      <DialogContent className="sm:max-w-md flex flex-col max-h-[90vh] p-0 gap-0 overflow-hidden">
+        {/* Header */}
+        <div className="px-6 pt-6 pb-4 border-b border-border flex-shrink-0">
+          <DialogHeader>
+            <DialogTitle className="text-xl font-serif flex items-center gap-2">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
+                <Calendar className="h-4 w-4 text-primary" />
               </div>
-            )}
-          </div>
+              Book Kirtan
+            </DialogTitle>
+            <DialogDescription className="mt-1">
+              Booking for{' '}
+              <span className="font-semibold text-primary">
+                {format(selectedDate, 'EEEE, dd MMMM yyyy')}
+              </span>
+            </DialogDescription>
+          </DialogHeader>
+        </div>
+
+        <form onSubmit={handleSubmit(handleFormSubmit)} className="flex flex-col flex-1 min-h-0">
+          <div className="overflow-y-auto flex-1 px-6 py-4 space-y-4">
+
+            {/* Name + Phone side by side on larger screens */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <Label htmlFor="booked_by" className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  <User className="h-3.5 w-3.5" /> Name
+                </Label>
+                <Input
+                  id="booked_by"
+                  placeholder="Your name"
+                  {...register('booked_by')}
+                  className="h-10"
+                />
+                {errors.booked_by && <p className="text-xs text-destructive">{errors.booked_by.message}</p>}
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="phone_number" className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  <Phone className="h-3.5 w-3.5" /> Phone
+                </Label>
+                <Input
+                  id="phone_number"
+                  placeholder="Phone number"
+                  type="tel"
+                  {...register('phone_number')}
+                  className="h-10"
+                />
+                {errors.phone_number && <p className="text-xs text-destructive">{errors.phone_number.message}</p>}
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="kirtan_name" className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <Music className="h-3.5 w-3.5" /> Kirtan Name
+              </Label>
+              <Input
+                id="kirtan_name"
+                placeholder="Enter kirtan name"
+                {...register('kirtan_name')}
+                className="h-10"
+              />
+              {errors.kirtan_name && <p className="text-xs text-destructive">{errors.kirtan_name.message}</p>}
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="kirtan_place" className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <MapPin className="h-3.5 w-3.5" /> Location
+              </Label>
+              <Input
+                id="kirtan_place"
+                placeholder="Enter location"
+                {...register('kirtan_place')}
+                className="h-10"
+              />
+              {errors.kirtan_place && <p className="text-xs text-destructive">{errors.kirtan_place.message}</p>}
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <Label htmlFor="booking_time" className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  <Clock className="h-3.5 w-3.5" /> Time
+                </Label>
+                <Input
+                  id="booking_time"
+                  type="time"
+                  {...register('booking_time')}
+                  className="h-10"
+                />
+                {errors.booking_time && <p className="text-xs text-destructive">{errors.booking_time.message}</p>}
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="special_request" className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  <MessageSquare className="h-3.5 w-3.5" /> Special Request
+                </Label>
+                <Input
+                  id="special_request"
+                  placeholder="Optional"
+                  {...register('special_request')}
+                  className="h-10"
+                />
+                {errors.special_request && <p className="text-xs text-destructive">{errors.special_request.message}</p>}
+              </div>
+            </div>
+
+            {/* Photo Upload */}
+            <div className="space-y-1.5">
+              <Label className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <Upload className="h-3.5 w-3.5" /> Photo (optional)
+              </Label>
+              {photoPreview ? (
+                <div className="relative w-full h-36 rounded-xl overflow-hidden border border-border group">
+                  <img src={photoPreview} alt="Preview" className="w-full h-full object-cover" />
+                  <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                    <button
+                      type="button"
+                      onClick={removePhoto}
+                      className="bg-white/90 rounded-full p-1.5 text-destructive hover:bg-white transition"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <label
+                  htmlFor="photo"
+                  className="flex flex-col items-center justify-center w-full h-24 rounded-xl border-2 border-dashed border-border hover:border-primary/50 hover:bg-primary/5 transition-all cursor-pointer gap-2 text-muted-foreground"
+                >
+                  <Upload className="h-5 w-5" />
+                  <span className="text-xs">Click to upload JPG or PNG</span>
+                  <input
+                    id="photo"
+                    type="file"
+                    accept="image/jpeg,image/jpg,image/png"
+                    ref={fileInputRef}
+                    onChange={handlePhotoChange}
+                    className="hidden"
+                  />
+                </label>
+              )}
+            </div>
+
           </div>
 
-          <div className="flex gap-3 pt-4 border-t border-border mt-4">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={handleClose}
-              className="flex-1"
-            >
+          {/* Footer buttons */}
+          <div className="px-6 py-4 border-t border-border flex gap-3 flex-shrink-0 bg-background">
+            <Button type="button" variant="outline" onClick={handleClose} className="flex-1" disabled={isSubmitting}>
               Cancel
             </Button>
-            <Button
-              type="submit"
-              variant="saffron"
-              disabled={isSubmitting}
-              className="flex-1"
-            >
+            <Button type="submit" variant="saffron" disabled={isSubmitting} className="flex-1">
               {isSubmitting ? 'Booking...' : 'Confirm Booking'}
             </Button>
           </div>
