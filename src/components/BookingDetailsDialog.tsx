@@ -184,8 +184,8 @@ export function BookingDetailsDialog({ open, onOpenChange, booking, onDelete, on
   return (
     <>
       <Dialog open={open} onOpenChange={(o) => { if (!o) { setIsEditing(false); setPhotoFile(null); setPhotoPreview(null); } onOpenChange(o); }}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
+        <DialogContent className="sm:max-w-md flex flex-col max-h-[90vh]">
+          <DialogHeader className="flex-shrink-0">
             <DialogTitle className="text-xl font-serif flex items-center gap-2">
               <Music className="h-5 w-5 text-primary" />
               {isEditing ? 'Edit Kirtan Booking' : 'Kirtan Details'}
@@ -194,7 +194,8 @@ export function BookingDetailsDialog({ open, onOpenChange, booking, onDelete, on
 
           {isEditing ? (
             /* ── Edit Form ── */
-            <form onSubmit={handleSubmit(handleEditSave)} className="space-y-4 mt-4">
+            <form onSubmit={handleSubmit(handleEditSave)} className="flex flex-col flex-1 min-h-0">
+              <div className="overflow-y-auto flex-1 space-y-4 pr-1 mt-4">
               <div className="space-y-2">
                 <Label htmlFor="edit_booked_by" className="flex items-center gap-2 text-sm font-medium">
                   <User className="h-4 w-4 text-muted-foreground" />
@@ -301,8 +302,9 @@ export function BookingDetailsDialog({ open, onOpenChange, booking, onDelete, on
                   </div>
                 ) : null}
               </div>
+              </div>{/* end scrollable area */}
 
-              <div className="flex gap-3 pt-4">
+              <div className="flex gap-3 pt-4 border-t border-border mt-4 flex-shrink-0">
                 <Button type="button" variant="outline" onClick={handleEditCancel} className="flex-1" disabled={isSaving}>
                   Cancel
                 </Button>
