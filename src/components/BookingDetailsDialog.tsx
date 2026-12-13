@@ -25,7 +25,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Booking, BookingFormData } from '@/hooks/useBookings';
 import { useAuth } from '@/hooks/useAuth';
-import { Calendar, Clock, MapPin, User, Music, Trash2, Pencil, ImagePlus, Image } from 'lucide-react';
+import { Calendar, Clock, MapPin, User, Music, Trash2, Pencil, ImagePlus, Image, Phone, MessageSquare } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -34,6 +34,8 @@ const editSchema = z.object({
   kirtan_name: z.string().min(2, 'Kirtan name must be at least 2 characters').max(200, 'Kirtan name is too long'),
   kirtan_place: z.string().min(2, 'Place must be at least 2 characters').max(200, 'Place is too long'),
   booking_time: z.string().min(1, 'Please select a time'),
+  phone_number: z.string().min(10, 'Phone number must be at least 10 digits').max(15, 'Phone number is too long').regex(/^[0-9+\-\s()]+$/, 'Invalid phone number').optional().or(z.literal('')),
+  special_request: z.string().max(500, 'Special request is too long').optional(),
 });
 
 type EditFormData = z.infer<typeof editSchema>;
@@ -92,6 +94,8 @@ export function BookingDetailsDialog({ open, onOpenChange, booking, onDelete, on
       kirtan_name: booking.kirtan_name,
       kirtan_place: booking.kirtan_place,
       booking_time: booking.booking_time,
+      phone_number: booking.phone_number || '',
+      special_request: booking.special_request || '',
     });
     setPhotoFile(null);
     setPhotoPreview(null);
@@ -160,6 +164,8 @@ export function BookingDetailsDialog({ open, onOpenChange, booking, onDelete, on
       kirtan_place: data.kirtan_place,
       booking_time: data.booking_time,
       ...(photoUrl ? { photo_url: photoUrl } : {}),
+      ...(data.phone_number ? { phone_number: data.phone_number } : {}),
+      ...(data.special_request !== undefined ? { special_request: data.special_request } : {}),
     });
 
     setIsSaving(false);
@@ -240,6 +246,35 @@ export function BookingDetailsDialog({ open, onOpenChange, booking, onDelete, on
                   className="transition-all focus:ring-2 focus:ring-primary/20"
                 />
                 {errors.booking_time && <p className="text-xs text-destructive">{errors.booking_time.message}</p>}
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="edit_phone_number" className="flex items-center gap-2 text-sm font-medium">
+                  <Phone className="h-4 w-4 text-muted-foreground" />
+                  Phone Number
+                </Label>
+                <Input
+                  id="edit_phone_number"
+                  type="tel"
+                  placeholder="Enter phone number"
+                  {...register('phone_number')}
+                  className="transition-all focus:ring-2 focus:ring-primary/20"
+                />
+                {errors.phone_number && <p className="text-xs text-destructive">{errors.phone_number.message}</p>}
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="edit_special_request" className="flex items-center gap-2 text-sm font-medium">
+                  <MessageSquare className="h-4 w-4 text-muted-foreground" />
+                  Special Request
+                </Label>
+                <Input
+                  id="edit_special_request"
+                  placeholder="Any special request (optional)"
+                  {...register('special_request')}
+                  className="transition-all focus:ring-2 focus:ring-primary/20"
+                />
+                {errors.special_request && <p className="text-xs text-destructive">{errors.special_request.message}</p>}
               </div>
 
               <div className="space-y-2">
@@ -365,6 +400,32 @@ export function BookingDetailsDialog({ open, onOpenChange, booking, onDelete, on
                         <p className="font-medium text-foreground">{booking.booked_by}</p>
                       </div>
                     </div>
+
+                    {booking.phone_number && (
+                      <div className="flex items-start gap-3">
+                        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-muted">
+                          <Phone className="h-4 w-4 text-primary" />
+                        </div>
+                        <div>
+                          <p className="text-xs text-muted-foreground">Phone Number</p>
+                          <a href={`tel:${booking.phone_number}`} className="font-medium text-primary">
+                            {booking.phone_number}
+                          </a>
+                        </div>
+                      </div>
+                    )}
+
+                    {booking.special_request && (
+                      <div className="flex items-start gap-3">
+                        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-muted">
+                          <MessageSquare className="h-4 w-4 text-primary" />
+                        </div>
+                        <div>
+                          <p className="text-xs text-muted-foreground">Special Request</p>
+                          <p className="font-medium text-foreground">{booking.special_request}</p>
+                        </div>
+                      </div>
+                    )}
                   </div>
 
                   <div className="pt-4 border-t border-border">

@@ -24,7 +24,9 @@ export type Database = {
           id: string
           kirtan_name: string
           kirtan_place: string
+          phone_number: string | null
           photo_url: string | null
+          special_request: string | null
         }
         ComputedFields: never
         Insert: {
@@ -36,7 +38,9 @@ export type Database = {
           id?: string
           kirtan_name: string
           kirtan_place: string
+          phone_number?: string | null
           photo_url?: string | null
+          special_request?: string | null
         }
         Update: {
           booked_by?: string
@@ -47,7 +51,9 @@ export type Database = {
           id?: string
           kirtan_name?: string
           kirtan_place?: string
+          phone_number?: string | null
           photo_url?: string | null
+          special_request?: string | null
         }
         Relationships: []
       }

@@ -13,6 +13,8 @@ export interface Booking {
   created_at: string;
   created_by: string | null;
   photo_url: string | null;
+  phone_number: string | null;
+  special_request: string | null;
 }
 
 export interface BookingFormData {
@@ -22,6 +24,8 @@ export interface BookingFormData {
   booking_date: string;
   booking_time: string;
   photo_url?: string;
+  phone_number?: string;
+  special_request?: string;
 }
 
 export function useBookings() {
@@ -88,6 +92,8 @@ export function useBookings() {
         kirtan_place: formData.kirtan_place,
         booking_time: formData.booking_time,
         photo_url: formData.photo_url || null,
+        phone_number: formData.phone_number || null,
+        special_request: formData.special_request || null,
       }]);
 
     if (error) {
@@ -137,6 +143,8 @@ export function useBookings() {
         kirtan_place: data.kirtan_place,
         booking_time: data.booking_time,
         ...(data.photo_url !== undefined ? { photo_url: data.photo_url } : {}),
+        ...(data.phone_number !== undefined ? { phone_number: data.phone_number } : {}),
+        ...(data.special_request !== undefined ? { special_request: data.special_request } : {}),
       })
       .eq('id', bookingId);
 

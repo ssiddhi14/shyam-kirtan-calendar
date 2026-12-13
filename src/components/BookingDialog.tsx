@@ -15,7 +15,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { BookingFormData } from '@/hooks/useBookings';
-import { Calendar, Clock, MapPin, User, Music, ImagePlus } from 'lucide-react';
+import { Calendar, Clock, MapPin, User, Music, ImagePlus, Phone, MessageSquare } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 
 const bookingSchema = z.object({
@@ -23,6 +23,8 @@ const bookingSchema = z.object({
   kirtan_name: z.string().min(2, 'Kirtan name must be at least 2 characters').max(200, 'Kirtan name is too long'),
   kirtan_place: z.string().min(2, 'Place must be at least 2 characters').max(200, 'Place is too long'),
   booking_time: z.string().min(1, 'Please select a time'),
+  phone_number: z.string().min(10, 'Phone number must be at least 10 digits').max(15, 'Phone number is too long').regex(/^[0-9+\-\s()]+$/, 'Invalid phone number'),
+  special_request: z.string().max(500, 'Special request is too long').optional(),
 });
 
 type FormData = z.infer<typeof bookingSchema>;
@@ -53,6 +55,8 @@ export function BookingDialog({ open, onOpenChange, selectedDate, onSubmit }: Bo
       kirtan_name: '',
       kirtan_place: '',
       booking_time: '',
+      phone_number: '',
+      special_request: '',
     },
   });
 
@@ -102,6 +106,8 @@ export function BookingDialog({ open, onOpenChange, selectedDate, onSubmit }: Bo
       booking_time: data.booking_time,
       booking_date: format(selectedDate, 'yyyy-MM-dd'),
       photo_url: photoUrl,
+      phone_number: data.phone_number,
+      special_request: data.special_request,
     });
 
     setIsSubmitting(false);
@@ -165,8 +171,7 @@ export function BookingDialog({ open, onOpenChange, selectedDate, onSubmit }: Bo
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="kirtan_name" className="flex items-center gap-2 text-sm font-medium">
-              <Music className="h-4 w-4 text-muted-foreground" />
+            <Label htmlFor="kirtan_name" className="flex items-center gap-2 text-sm font-medium">              <Music className="h-4 w-4 text-muted-foreground" />
               Name of Kirtan
             </Label>
             <Input
@@ -209,6 +214,39 @@ export function BookingDialog({ open, onOpenChange, selectedDate, onSubmit }: Bo
             />
             {errors.booking_time && (
               <p className="text-xs text-destructive">{errors.booking_time.message}</p>
+            )}
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="phone_number" className="flex items-center gap-2 text-sm font-medium">
+              <Phone className="h-4 w-4 text-muted-foreground" />
+              Phone Number
+            </Label>
+            <Input
+              id="phone_number"
+              placeholder="Enter phone number"
+              type="tel"
+              {...register('phone_number')}
+              className="transition-all focus:ring-2 focus:ring-primary/20"
+            />
+            {errors.phone_number && (
+              <p className="text-xs text-destructive">{errors.phone_number.message}</p>
+            )}
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="special_request" className="flex items-center gap-2 text-sm font-medium">
+              <MessageSquare className="h-4 w-4 text-muted-foreground" />
+              Special Request
+            </Label>
+            <Input
+              id="special_request"
+              placeholder="Any special request (optional)"
+              {...register('special_request')}
+              className="transition-all focus:ring-2 focus:ring-primary/20"
+            />
+            {errors.special_request && (
+              <p className="text-xs text-destructive">{errors.special_request.message}</p>
             )}
           </div>
 
