@@ -232,11 +232,11 @@ export function BookingCalendar() {
 
                 {/* Photo or date badge */}
                 {booking.photo_url ? (
-                  <div className="flex-shrink-0 h-14 w-14 rounded-lg overflow-hidden border border-border/50">
+                  <div className="flex-shrink-0 h-14 w-14 rounded-lg overflow-hidden border border-border/50 self-center">
                     <img src={booking.photo_url} alt="" className="h-full w-full object-cover" />
                   </div>
                 ) : (
-                  <div className="flex-shrink-0 h-14 w-14 rounded-lg bg-primary/10 border border-primary/20 flex flex-col items-center justify-center">
+                  <div className="flex-shrink-0 h-14 w-14 rounded-lg bg-primary/10 border border-primary/20 flex flex-col items-center justify-center self-center">
                     <span className="text-lg font-serif font-bold text-primary leading-none">
                       {format(new Date(booking.booking_date), 'd')}
                     </span>
