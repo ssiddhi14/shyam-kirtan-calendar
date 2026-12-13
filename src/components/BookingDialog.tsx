@@ -139,8 +139,8 @@ export function BookingDialog({ open, onOpenChange, selectedDate, onSubmit }: Bo
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
+      <DialogContent className="sm:max-w-md flex flex-col max-h-[90vh]">
+        <DialogHeader className="flex-shrink-0">
           <DialogTitle className="text-xl font-serif flex items-center gap-2">
             <Calendar className="h-5 w-5 text-primary" />
             Book Kirtan
@@ -153,7 +153,7 @@ export function BookingDialog({ open, onOpenChange, selectedDate, onSubmit }: Bo
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit(handleFormSubmit)} className="flex flex-col mt-4" style={{ maxHeight: '65vh' }}>
+        <form onSubmit={handleSubmit(handleFormSubmit)} className="flex flex-col flex-1 min-h-0 mt-4">
           <div className="overflow-y-auto flex-1 space-y-4 pr-1">
           <div className="space-y-2">
             <Label htmlFor="booked_by" className="flex items-center gap-2 text-sm font-medium">
