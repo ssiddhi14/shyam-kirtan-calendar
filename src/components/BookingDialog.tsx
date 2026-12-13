@@ -153,7 +153,8 @@ export function BookingDialog({ open, onOpenChange, selectedDate, onSubmit }: Bo
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-4 mt-4">
+        <form onSubmit={handleSubmit(handleFormSubmit)} className="flex flex-col mt-4" style={{ maxHeight: '65vh' }}>
+          <div className="overflow-y-auto flex-1 space-y-4 pr-1">
           <div className="space-y-2">
             <Label htmlFor="booked_by" className="flex items-center gap-2 text-sm font-medium">
               <User className="h-4 w-4 text-muted-foreground" />
@@ -269,8 +270,9 @@ export function BookingDialog({ open, onOpenChange, selectedDate, onSubmit }: Bo
               </div>
             )}
           </div>
+          </div>
 
-          <div className="flex gap-3 pt-4">
+          <div className="flex gap-3 pt-4 border-t border-border mt-4">
             <Button
               type="button"
               variant="outline"
