@@ -13,8 +13,8 @@ export function Header() {
 
         {/* Brand */}
         <div className="flex items-center gap-3">
-          <div className="relative flex h-10 w-10 items-center justify-center rounded-full gradient-primary shadow-soft overflow-hidden">
-            <span className="text-white text-lg font-serif font-bold leading-none">श्</span>
+          <div className="relative flex h-10 w-10 rounded-full overflow-hidden shadow-soft border-2 border-primary/30">
+            <img src="/pic.png" alt="Shree Shyam Sewak" className="h-full w-full object-cover object-top" />
           </div>
           <div>
             <h1 className="text-sm md:text-base font-serif font-bold text-foreground leading-tight tracking-wide">
