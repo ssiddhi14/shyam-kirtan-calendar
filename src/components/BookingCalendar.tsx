@@ -8,7 +8,7 @@ import { BookingDialog } from '@/components/BookingDialog';
 import { BookingDetailsDialog } from '@/components/BookingDetailsDialog';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
-import SunCalc from 'suncalc';
+import * as SunCalc from 'suncalc';
 import {
   AlertDialog,
   AlertDialogAction,
