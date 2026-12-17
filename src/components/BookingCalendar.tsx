@@ -8,6 +8,7 @@ import { BookingDialog } from '@/components/BookingDialog';
 import { BookingDetailsDialog } from '@/components/BookingDetailsDialog';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
+import SunCalc from 'suncalc';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -18,6 +19,20 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+
+// Returns 'poornima' | 'amavasya' | null for a given date
+function getMoonEvent(date: Date): 'poornima' | 'amavasya' | null {
+  // Check illumination for this day and next day — if fraction crosses ~0.98 (full) or ~0.02 (new), mark it
+  const illum = SunCalc.getMoonIllumination(date);
+  const phase = illum.phase; // 0 = new moon, 0.5 = full moon, 1 = new moon again
+
+  // Poornima: phase near 0.5 (full moon) — within ±0.03
+  if (phase >= 0.47 && phase <= 0.53) return 'poornima';
+  // Amavasya: phase near 0 or 1 (new moon) — within ±0.03
+  if (phase <= 0.03 || phase >= 0.97) return 'amavasya';
+
+  return null;
+}
 
 const WEEKDAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
 
@@ -162,6 +177,7 @@ export function BookingCalendar() {
         {days.map((date) => {
           const booking = getBookingForDate(date);
           const isBooked = !!booking;
+          const moonEvent = isSameMonth(date, currentMonth) ? getMoonEvent(date) : null;
 
           return (
             <div
@@ -188,13 +204,23 @@ export function BookingCalendar() {
                   )}
                 </>
               )}
+
+              {/* Moon event indicator */}
+              {moonEvent && (
+                <span
+                  className="absolute top-0.5 right-0.5 text-[9px] leading-none select-none"
+                  title={moonEvent === 'poornima' ? 'Poornima' : 'Amavasya'}
+                >
+                  {moonEvent === 'poornima' ? '🌕' : '🌑'}
+                </span>
+              )}
             </div>
           );
         })}
       </div>
 
       {/* Legend */}
-      <div className="flex items-center justify-center gap-5 mt-5 pb-1">
+      <div className="flex items-center justify-center gap-4 mt-5 pb-1 flex-wrap">
         <div className="flex items-center gap-1.5">
           <div className="h-3 w-3 rounded bg-primary/15 border border-primary/30" />
           <span className="text-[11px] text-muted-foreground">Booked</span>
@@ -206,6 +232,14 @@ export function BookingCalendar() {
         <div className="flex items-center gap-1.5">
           <div className="h-3 w-3 rounded ring-2 ring-accent ring-offset-1" />
           <span className="text-[11px] text-muted-foreground">Today</span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <span className="text-xs leading-none">🌕</span>
+          <span className="text-[11px] text-muted-foreground">Poornima</span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <span className="text-xs leading-none">🌑</span>
+          <span className="text-[11px] text-muted-foreground">Amavasya</span>
         </div>
       </div>
 
